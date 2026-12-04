@@ -14,24 +14,46 @@ from app.database.redis_client_vectors import RedisVectorStore
 
 #Executes extraction, chunking, embedding generation, and Redis + MongoDB storage.
 class MiniRAGAdapter:
-    def __init__(self, vector_store: RedisVectorStore, mongo_client: MongoDBClient, embedding_service: EmbeddingService, splitter: TextSplitter | None = None):
+    def __init__(
+        self,
+        vector_store: RedisVectorStore,
+        mongo_client: MongoDBClient,
+        embedding_service: EmbeddingService,
+        splitter: TextSplitter | None = None,
+    ) -> None:
         self.vector_store = vector_store
         self.mongo_client = mongo_client
         self.embedding_service = embedding_service
         self.splitter = splitter or TextSplitter()
 
-    def index_file(self, document_id: str, file_path: str | Path, user_id: str) -> dict[str, Any]:
+    def index_file(
+        self,
+        document_id: str,
+        file_path: str | Path,
+        user_id: str,
+        source_name: str | None = None,
+    ) -> dict[str, Any]:
         path = Path(file_path)
         raw_text = DocumentLoader.load_text(path)
+        resolved_source = (
+            str(source_name).strip() if source_name and str(source_name).strip() else path.name
+        )
         return self.index_raw_text(
             document_id=document_id,
-            source_name=path.name,
+            source_name=resolved_source,
             raw_text=raw_text,
             user_id=user_id,
             extra_metadata={"file_path": str(path)},
         )
 
-    def index_raw_text(self, document_id: str, source_name: str, raw_text: str, user_id: str, extra_metadata: dict[str, Any] | None = None) -> dict[str, Any]:
+    def index_raw_text(
+        self,
+        document_id: str,
+        source_name: str,
+        raw_text: str,
+        user_id: str,
+        extra_metadata: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         chunks = self.splitter.split_text(raw_text)
         if not chunks:
             raise ValueError(f"No extractable text found for '{source_name}'.")
@@ -46,7 +68,7 @@ class MiniRAGAdapter:
                 content=chunk_text,
                 embedding=vector,
                 source=source_name,
-                user_id=user_id
+                user_id=user_id,
             )
             self.mongo_client.save_chunk_metadata(
                 chunk_id=chunk_id,

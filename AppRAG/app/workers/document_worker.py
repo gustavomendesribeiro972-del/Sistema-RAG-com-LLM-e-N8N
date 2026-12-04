@@ -17,6 +17,7 @@ class DocumentWorker(QThread):
         self,
         document_service: DocumentService,
         file_path: str | Path,
+        user_id: str,
         use_n8n: bool = True,
         parent=None,
     ):
@@ -24,12 +25,14 @@ class DocumentWorker(QThread):
         self.document_service = document_service
         self.file_path = Path(file_path)
         self.use_n8n = use_n8n
+        self.user_id = user_id
 
     def run(self) -> None:
         try:
             result = self.document_service.ingest_document(
-                file_path=self.file_path,
+                file_path=str(self.file_path),
                 use_n8n=self.use_n8n,
+                user_id=self.user_id,
             )
             self.finished_ingestion.emit(result)
         except Exception as exc:

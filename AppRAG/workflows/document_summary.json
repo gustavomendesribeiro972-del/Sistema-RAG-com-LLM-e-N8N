@@ -1,0 +1,72 @@
+{
+  "name": "Assistente de Documentação IAAD- Sumário de documentos",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "document-summary",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-summary",
+      "name": "Webhook Document Summary",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "sum-doc-id",
+              "name": "document_id",
+              "value": "={{ $json.body.document_id }}",
+              "type": "string"
+            },
+            {
+              "id": "sum-file-name",
+              "name": "file_name",
+              "value": "={{ $json.body.file_name }}",
+              "type": "string"
+            },
+            {
+              "id": "sum-preview",
+              "name": "summary_preview",
+              "value": "={{ ($json.body.raw_content || '').slice(0, 600) }}",
+              "type": "string"
+            },
+            {
+              "id": "sum-status",
+              "name": "status",
+              "value": "summarized",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "build-summary",
+      "name": "Format Summary Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [520, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Document Summary": {
+      "main": [
+        [
+          {
+            "node": "Format Summary Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "1"
+}

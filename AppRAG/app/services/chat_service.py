@@ -1,4 +1,4 @@
-import sys
+import sys, time
 from pathlib import Path
 from typing import Any
 
@@ -15,7 +15,7 @@ class ChatService:
         self.rag_service = rag_service
         self.history_service = history_service
 
-    def ask(self, question: str) -> dict[str, Any]:
+    def _ask_once(self, question: str) -> dict[str, Any]:
         clean_question = question.strip()
         if not clean_question:
             raise ValueError("Question cannot be empty.")
@@ -30,3 +30,19 @@ class ChatService:
             "answer": answer,
             "sources": sources,
         }
+
+    def _ask_with_retry(self, question: str, retries: int = 3, base_delay: float = 1.5):
+        last_exc = None
+        for attempt in range(retries):
+            try:
+                return self._ask_once(question)
+            except Exception as exc:
+                last_exc = exc
+                msg = str(exc)
+                if ("503" in msg or "UNAVAILABLE" in msg) and attempt < retries - 1:
+                    time.sleep(base_delay * (attempt + 1))
+                    continue
+                raise
+        if last_exc is not None:
+            raise last_exc
+        raise RuntimeError("Falha inesperada ao consultar o modelo...")

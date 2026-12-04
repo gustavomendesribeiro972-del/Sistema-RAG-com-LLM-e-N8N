@@ -110,7 +110,7 @@ class AuthService:
             "access_token": self._access_token
         }
 
-    def sign_out(self) -> None:
+    def sign_out(self) -> dict[str, Any]:
         try:
             self._client.auth.sign_out()
         finally:
@@ -118,3 +118,4 @@ class AuthService:
             self._email = None
             self._access_token = None
             self._refresh_token = None
+        return {"signed_out": True}

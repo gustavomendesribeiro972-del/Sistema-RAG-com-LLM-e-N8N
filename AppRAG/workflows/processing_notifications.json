@@ -1,0 +1,72 @@
+{
+  "name": "Assistente de Documentação IAAD- Processar Notificações",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "processing-notifications",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-notify",
+      "name": "Webhook Processing Notification",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "notif-doc-id",
+              "name": "document_id",
+              "value": "={{ $json.body.document_id }}",
+              "type": "string"
+            },
+            {
+              "id": "notif-status",
+              "name": "status",
+              "value": "={{ $json.body.status || 'completed' }}",
+              "type": "string"
+            },
+            {
+              "id": "notif-chunks",
+              "name": "chunk_count",
+              "value": "={{ $json.body.chunk_count ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "notif-delivered",
+              "name": "notification_sent",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "build-notification",
+      "name": "Build Notification Event",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [520, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Processing Notification": {
+      "main": [
+        [
+          {
+            "node": "Build Notification Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "1"
+}
